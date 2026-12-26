@@ -1,0 +1,12 @@
+{
+ "v": 1,
+ "kdf": "PBKDF2-SHA256",
+ "iter": 310000,
+ "salt": "yGERCTECtHbhwyC5iVWSeQ==",
+ "alg": "AES-GCM-256",
+ "tagBits": 128,
+ "container": "MBOARD01",
+ "files": 234,
+ "bytes": 7744447,
+ "created": "2026-12-26T21:50:16.033Z"
+}

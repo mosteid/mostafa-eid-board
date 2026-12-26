@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#064e3b">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>منصة الأستاذ مصطفى عيد الصافي</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="منصة مصطفى عيد">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    margin:0;font-family:'Segoe UI','Tahoma',system-ui,-apple-system,'Noto Naskh Arabic',sans-serif;
+    background:radial-gradient(circle at 50% 0%,#0b6b53 0%,#064e3b 45%,#042e23 100%);
+    color:#f8fafc;display:flex;align-items:center;justify-content:center;
+    padding:calc(env(safe-area-inset-top) + 20px) 18px calc(env(safe-area-inset-bottom) + 20px);
+    min-height:100dvh;
+  }
+  .wrap{width:100%;max-width:420px;text-align:center}
+  .card{
+    background:rgba(15,23,42,.55);border:1px solid rgba(217,119,6,.35);
+    border-radius:22px;padding:26px 20px 22px;
+    box-shadow:0 18px 50px rgba(0,0,0,.45);backdrop-filter:blur(6px);
+  }
+  .badge{
+    width:74px;height:74px;margin:0 auto 14px;border-radius:22px;
+    background:linear-gradient(145deg,#047857,#064e3b);
+    border:2px solid rgba(217,119,6,.55);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .badge svg{width:36px;height:36px;fill:#fef3c7}
+  h1{font-size:19px;margin:0 0 6px;font-weight:700;line-height:1.4}
+  .sub{margin:0 0 18px;font-size:14px;color:#a7f3d0;opacity:.9}
+  form{display:flex;flex-direction:column;gap:12px}
+  input[type=password]{
+    width:100%;height:56px;border-radius:14px;border:2px solid rgba(148,163,184,.35);
+    background:rgba(2,6,23,.6);color:#f8fafc;font-size:18px;padding:0 16px;
+    text-align:center;letter-spacing:1px;outline:none;
+  }
+  input[type=password]:focus{border-color:#d97706;box-shadow:0 0 0 3px rgba(217,119,6,.2)}
+  button{
+    height:56px;border:0;border-radius:14px;font-size:18px;font-weight:700;color:#04231a;
+    background:linear-gradient(180deg,#fbbf24,#d97706);cursor:pointer;
+    transition:transform .08s ease,opacity .2s;
+  }
+  button:active{transform:scale(.98)}
+  button[disabled]{opacity:.55;cursor:default}
+  .err{display:none;margin-top:14px;font-size:14px;color:#fecaca;background:rgba(220,38,38,.16);
+       border:1px solid rgba(220,38,38,.45);border-radius:12px;padding:10px 12px}
+  .busy{display:none;margin-top:14px;font-size:14px;color:#a7f3d0}
+  .foot{margin-top:16px;font-size:12px;color:#6ee7b7;opacity:.75;line-height:1.7}
+  .spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(167,243,208,.35);
+        border-top-color:#a7f3d0;border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px;margin-left:6px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="badge">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2h-1V6a5 5 0 0 0-5-5zm0 2a3 3 0 0 1 3 3v3H9V6a3 3 0 0 1 3-3zm0 11a2 2 0 0 1 1 3.7V19a1 1 0 0 1-2 0v-1.3A2 2 0 0 1 12 14z"/></svg>
+    </div>
+    <h1>منصة الأستاذ مصطفى عيد الصافي</h1>
+    <p class="sub">اكتب كلمة السر للدخول</p>
+    <form id="f" autocomplete="off" novalidate>
+      <input id="pw" type="password" dir="ltr" placeholder="كلمة السر" inputmode="text"
+             autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <button id="go" type="submit">فتح</button>
+    </form>
+    <div id="err" class="err" role="alert"></div>
+    <div id="busy" class="busy"><span class="spin"></span><span id="busytxt">بيفتح…</span></div>
+  </div>
+  <div class="foot">أول فتح بس على كل جهاز، وبعدها بيفضل مفتوح ويشتغل من غير إنترنت.</div>
+</div>
+<script>
+(function(){
+  'use strict';
+  var BASE = new URL('.', location.href).pathname;      // مثال: /mostafa-eid-board/
+  var APP = BASE + 'app/';
+  var CACHE_APP = 'mostafa-app-v1';
+  var BUNDLE = BASE + 'locked/bundle.bin', META = BASE + 'locked/meta.json';
+  var form=document.getElementById('f'), pw=document.getElementById('pw'),
+      errBox=document.getElementById('err'), go=document.getElementById('go'),
+      busy=document.getElementById('busy'), busyTxt=document.getElementById('busytxt');
+
+  function showErr(m){ errBox.textContent=m; errBox.style.display='block'; }
+  function clearErr(){ errBox.style.display='none'; }
+  function setBusy(on,txt){ busy.style.display=on?'block':'none'; if(txt) busyTxt.textContent=txt; go.disabled=on; pw.disabled=on; }
+
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.register(BASE+'sw.js',{scope:BASE}).catch(function(){});
+  }
+
+  function b64ToBytes(s){
+    var bin=atob(s), u=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i);
+    return u;
+  }
+
+  function unlocked(){
+    return new Promise(function(res){
+      if(!('caches' in window)) return res(false);
+      caches.open(CACHE_APP).then(function(c){ return c.match(APP+'index.html'); })
+        .then(function(hit){ res(!!hit); }).catch(function(){ res(false); });
+    });
+  }
+
+  function parseContainer(plain){
+    var magic=new TextDecoder().decode(plain.subarray(0,8));
+    if(magic!=='MBOARD01') throw new Error('bad container');
+    var hl=new DataView(plain.buffer, plain.byteOffset+8, 4).getUint32(0,true);
+    var hdr=JSON.parse(new TextDecoder().decode(plain.subarray(12,12+hl)));
+    return {header:hdr, start:12+hl};
+  }
+
+  function openApp(pass){
+    return Promise.all([fetch(META), fetch(BUNDLE)]).then(function(r){
+      if(!r[0].ok || !r[1].ok) throw new Error('fetch');
+      return Promise.all([r[0].json(), r[1].arrayBuffer()]);
+    }).then(function(v){
+      var meta=v[0], buf=new Uint8Array(v[1]);
+      return crypto.subtle.importKey('raw', new TextEncoder().encode(pass), {name:'PBKDF2'}, false, ['deriveKey'])
+        .then(function(base){
+          return crypto.subtle.deriveKey(
+            {name:'PBKDF2', salt:b64ToBytes(meta.salt), iterations:meta.iter, hash:'SHA-256'},
+            base, {name:'AES-GCM', length:256}, false, ['decrypt']);
+        }).then(function(key){
+          var iv=buf.subarray(0,12), tag=buf.subarray(12,28), ct=buf.subarray(28);
+          var sealed=new Uint8Array(ct.length+16);
+          sealed.set(ct,0); sealed.set(tag,ct.length);
+          return crypto.subtle.decrypt({name:'AES-GCM', iv:iv, tagLength:128}, key, sealed)
+            .then(function(plainBuf){ return {plain:new Uint8Array(plainBuf)}; }, function(){ return null; });
+        });
+    }).then(function(out){
+      if(!out) return false;                        // كلمة سر غلط
+      var parsed=parseContainer(out.plain);
+      var hdr=parsed.header, off=parsed.start;
+      return caches.open(CACHE_APP).then(function(cache){
+        return cache.keys().then(function(keys){
+          return keys.reduce(function(p,k){ return p.then(function(){ return cache.delete(k); }); }, Promise.resolve());
+        }).then(function(){
+          return hdr.reduce(function(p,f,i){
+            return p.then(function(){
+              var bytes=out.plain.subarray(off, off+f.l); off+=f.l;
+              var h=new Headers(); h.set('Content-Type', f.t); h.set('Cache-Control','no-store');
+              return cache.put(new Request(APP+f.p), new Response(bytes,{status:200,headers:h}));
+            }).then(function(){
+              if(i % 40 === 0) setBusy(true,'بيفتح… '+Math.round(i/hdr.length*100)+'%');
+            });
+          }, Promise.resolve());
+        });
+      }).then(function(){ return true; });
+    });
+  }
+
+  function submit(e){
+    if(e) e.preventDefault();
+    var pass=pw.value;
+    if(!pass){ showErr('اكتب كلمة السر الأول.'); return; }
+    clearErr(); setBusy(true,'بيفتح…');
+    var t0=Date.now();
+    openApp(pass).then(function(ok){
+      if(ok){ location.replace(APP); return; }
+      var wait=Math.max(0, 700-(Date.now()-t0));
+      setTimeout(function(){
+        setBusy(false); pw.value=''; try{pw.focus();}catch(_){}
+        showErr('كلمة السر غلط.');
+      }, wait);
+    }).catch(function(){
+      setBusy(false);
+      showErr('مش قادر أفتح. اتأكد إن فيه إنترنت أول مرة، وبعد كده بيشتغل أوفلاين.');
+    });
+  }
+
+  form.addEventListener('submit', submit);
+
+  unlocked().then(function(ok){
+    if(ok){ setBusy(true,'بيفتح…'); location.replace(APP); }
+    else { setTimeout(function(){ try{ pw.focus(); }catch(e){} }, 300); }
+  });
+})();
+</script>
+</body>
+</html>
